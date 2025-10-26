@@ -1,0 +1,24 @@
+{
+  "name": "La Pana Relax — Consejos",
+  "short_name": "Pana Relax",
+  "description": "App de frases y consejos de La Pana Relax. Botón para generar consejo sin repeticiones con rotación de personajes.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#10a5a0",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

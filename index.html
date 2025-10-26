@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>La Pana Relax — Consejos</title>
+<meta name="theme-color" content="#000000"/>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --w:390px;         /* iPhone base width */
+    --h:844px;         /* iPhone base height */
+    --turq:#1ec9c3;
+    --turq-2:#10a5a0;
+    --white:#ffffff;
+    --text:#0c0d10;
+    --shadow:0 12px 35px rgba(0,0,0,.35);
+    --bubble-top: 34%; /* POSICIÓN VERTICAL DE LA BURBUJA (sube/baja) */
+  }
+  html,body{
+    height:100%; margin:0; background:#000;
+    font-family: ui-rounded, -apple-system, "SF Pro Rounded", Inter, Poppins, system-ui, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  *{ box-sizing:border-box; }
+
+  /* --------- Lienzo fijo --------- */
+  .frame{
+    width:var(--w); height:var(--h); margin:0 auto; position:relative; overflow:hidden;
+    border-radius:28px;
+    background:#000 url('https://i.imgur.com/FJNPeX3.png') center/cover no-repeat;
+    box-shadow:0 20px 60px rgba(0,0,0,.55);
+    touch-action:manipulation;
+  }
+  .safe{ position:absolute; inset:0; padding:20px 18px 24px env(safe-area-inset-right);
+    display:flex; flex-direction:column; gap:10px; }
+
+  /* ---------- Logo nube (más grande) ---------- */
+  .logo-wrap{ width:100%; display:flex; justify-content:center; align-items:center; padding-top:6px; pointer-events:none; }
+  .logo{
+    width:220px;           /* antes 170px */
+    max-width:70%;
+    filter: drop-shadow(0 6px 20px rgba(0,0,0,.35)) brightness(1.02);
+    animation: floaty 4.8s ease-in-out infinite, glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes floaty{ 0%{transform:translateY(0) rotate(-.2deg)} 50%{transform:translateY(-6px) rotate(.2deg)} 100%{transform:translateY(0) rotate(-.2deg)} }
+  @keyframes glow{ from{filter:drop-shadow(0 6px 18px rgba(30,201,195,.35)) brightness(1.02)} to{filter:drop-shadow(0 10px 26px rgba(30,201,195,.55)) brightness(1.08)} }
+
+  /* ---------- Zona central ---------- */
+  .content{
+    position:relative; flex:1;
+    display:block;                 /* sin centrar por flex; la burbuja va absoluta */
+    padding:10px 14px;
+  }
+
+  /* ---------- Burbuja centrada ARRIBA del personaje ---------- */
+  .bubble{
+    position:absolute;
+    top:var(--bubble-top);         /* ajusta 32–40% según prefieras */
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:2;
+    max-width:86%;
+    background:var(--white); color:var(--text);
+    border-radius:18px; padding:20px 18px;
+    font-weight:700; font-size:20px; line-height:1.25;
+    box-shadow: var(--shadow);
+    transform-origin:50% 100%;
+    animation: pop .28s ease-out;
+    backdrop-filter:saturate(120%) contrast(105%);
+    text-align:left;
+  }
+  .bubble::after{
+    content:"";
+    position:absolute; bottom:-14px; left:50%; transform:translateX(-50%);
+    border-width:14px 12px 0 12px; border-style:solid;
+    border-color:var(--white) transparent transparent transparent;
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,.12));
+  }
+  @keyframes pop{ from{transform:translate(-50%,-48%) scale(.92); opacity:.0} to{transform:translate(-50%,-50%) scale(1); opacity:1} }
+
+  /* ---------- Personaje (más grande) ---------- */
+  .character{
+    position:absolute;
+    right:50px; bottom:10px;     /* despega del botón */
+    width:56%;                    /* antes 44% */
+    max-width:600px;
+    transform-origin:50% 90%;
+    animation: charFloat 5.4s ease-in-out infinite;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,.45));
+    user-select:none; pointer-events:none; z-index:1;
+  }
+  @keyframes charFloat{ 0%{transform:translateY(0)} 50%{transform:translateY(-8px)} 100%{transform:translateY(0)} }
+
+  /* ---------- Botón ---------- */
+  .controls{ display:flex; justify-content:center; gap:10px; padding-bottom:4px; }
+  .btn{
+    --hbtn:60px; position:relative; height:var(--hbtn); padding:0 26px;
+    border:none; outline:none; border-radius:16px;
+    background: linear-gradient(180deg, var(--turq) 0%, var(--turq-2) 100%);
+    color:#fff; font-weight:800; letter-spacing:.2px; font-size:18px;
+    box-shadow: 0 10px 22px rgba(16,165,160,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    cursor:pointer; transform: translateZ(0);
+    transition: transform .08s ease, box-shadow .2s ease; overflow:hidden;
+  }
+  .btn:active{ transform: translateY(1px) scale(.995); }
+  .btn .shine{ position:absolute; top:0; left:-160%; width:140%; height:100%;
+    background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%);
+    transform:skewX(-20deg); animation: shine 2.8s ease-in-out infinite; mix-blend-mode: screen; opacity:.9; }
+  @keyframes shine{ 0%{ left:-160% } 100%{ left:160% } }
+
+  .mini{ position:absolute; left:12px; bottom:100px; font-size:12px; font-weight:700; color:#eafefd; opacity:.85; text-shadow:0 2px 6px rgba(0,0,0,.6); user-select:none; }
+
+  img{ -webkit-user-drag:none; user-select:none }
+</style>
+</head>
+<body>
+  <div class="frame" role="application" aria-label="App de Consejos La Pana Relax">
+    <div class="safe">
+      <div class="logo-wrap">
+        <img class="logo" src="https://i.imgur.com/6498cGp.png" alt="Logo La Pana Relax (nube)">
+      </div>
+
+      <div class="content">
+        <div id="bubble" class="bubble" aria-live="polite">Panitas, denle subscribe y vengan a chillear 💙☁️</div>
+        <img id="character" class="character" src="https://i.imgur.com/qfqFHfA.png" alt="Personaje La Pana Relax">
+        <div class="mini" id="counters" aria-hidden="true"></div>
+      </div>
+
+      <div class="controls">
+        <button id="nextBtn" class="btn" aria-label="Dame un consejo">
+          Dame un consejo
+          <span class="shine"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===== Utilidades de barajado sin repetición ===== */
+function shuffledQueue(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function cycleFactory(items){
+  let queue = [];
+  return () => {
+    if(queue.length === 0) queue = shuffledQueue(items);
+    return queue.shift();
+  }
+}
+
+/* ===== Datos ===== */
+const CHARACTERS = [
+  "https://i.imgur.com/qfqFHfA.png",
+  "https://i.imgur.com/MFcrLbH.png",
+  "https://i.imgur.com/z0k28bM.png",
+  "https://i.imgur.com/ZFwcuoo.png"
+];
+
+const ADVICE_LIST = [
+"Panitas, denle subscribe y vengan a chillear 💙☁️",
+"Dale play y quédate en la nube con nosotros ☁️",
+"¿Team relax? Activa la campanita y fluimos.",
+"Si llegaste, te quedaste: suscríbete, Panita.",
+"Hoy hay episodio… ¿tú te lo vas a perder?",
+"Dale follow al corillo y súbete al vibe.",
+"Cafecito + historias = La Pana Relax. Suscríbete.",
+"Working hard or hardly working? Ven a reírte aquí 😂",
+"Deja tu nube en los comments ☁️ y comparte.",
+"Panitas, like + subscribe y seguimos con el vacilón.",
+"Episodio nuevo hoy a las 6pm — te veo en el chat.",
+"Dale play, que esto se puso bonito 💙",
+"Aquí se viene a chillar, aprender y reír. ¡Suscríbete!",
+"Si eres de los míos, ya tú sabes… botón rojo.",
+"Un tap y eres del corillo: subscribe ahora.",
+"Tu break relax empieza aquí — play y ya.",
+"Panitas worldwide, reportándose en los comments 🌍",
+"Hoy se habla sin prisa y con risa — suscríbete.",
+"¿Viste el último Short? Está criminal. Dale play.",
+"Spotify/Apple/YouTube — donde sea, estamos ON 🎧",
+"Si te río, te quedas. Si te quedas, suscríbete 😌",
+"Nueva vibra, misma nube — activa esa campanita.",
+"¿Quién vino por un video y se quedó por el vibe?",
+"Tu dosis de relax del día — play pa’ empezar.",
+"Panitas, subimos otro. Corre a verlo y comenta.",
+"Si te gustó, compártelo con tu combo.",
+"Aquí se habla claro y se goza suave — subscribe.",
+"Dale, que este clip te va a mejorar el mood.",
+"El corillo no duerme, la nube tampoco ☁️",
+"Episodio cortito pero sabroso — play ya.",
+"Panita nuevo, Panita viejo: todos bienvenidos 💙",
+"¿Un ratito de paz? Aquí es. Suscríbete.",
+"Leave a like si te reíste mínimo 2 veces 😂",
+"Trailer del episodio arriba — lo ves y te quedas.",
+"¿Y ese comentario tuyo? Lo quiero leer 👇",
+"Semanalmente contigo — campanita ON para no fallar.",
+"El podcast que te baja el estrés. Suscríbete.",
+"Si este clip te salió, es por algo: dale play.",
+"Panitas, hoy storytime que está de película 🎬",
+"Dame 30 seg y te quedas el episodio completo.",
+"PR vibes con nubecitas — like y pa’ encima ☁️",
+"Rewind, replay y subscribe… tú sabes.",
+"Dejé un mensajito al final del video… míralo.",
+"¿Quién más ve esto con un snack? Comenta cuál 🍿",
+"La risa es gratis, el subscribe también 😉",
+"Hoy invité a un panita sorpresa — no te lo pierdas.",
+"Si te identificaste, deja un “RELAX” en los comments.",
+"Subimos Short nuevo: rápido, rico y relax.",
+"Si el vibe te encontró, quédate en la nube ☁️",
+"Tu corillo favorito en internet — suscríbete ya.",
+"Panitas, paso lista: like, comment, subscribe ✅",
+"¿Team noche o team mañanita? Igual se ve relax.",
+"Hoy confeti emocional y chistecito interno 😂",
+"Dale share a ese amigo que necesita un break.",
+"Aquí hablamos lindo, sin apuros. Únete al corillo.",
+"Mini clip ahora, episodio completo después. Activa.",
+"¿Llegaste por un Short? Quédate por el podcast.",
+"Panitas, el chat hoy se va a encender 🔥",
+"Dale play y deja que el vibe haga lo suyo.",
+"Gracias por el amor — seguimos creando en la nube 💙☁️",
+"FYP te trajo… yo digo que te quedes 😉",
+"Si te salió este video, el universo dijo “relax”.",
+"Like pa’ la suerte, subscribe pa’ la paz.",
+"Dale, que por aquí se respira bonito.",
+"Apto para lunes difíciles. Suscríbete.",
+"Tu recordatorio de hidratarte y reírte.",
+"Hoy estamos “bien chill pero efectivos”.",
+"Deja tu emoji de nube si eres del corillo ☁️",
+"Spotify ON, drama OFF.",
+"Apple fam: dejen sus 5⭐ y un “te escuché”.",
+"TikTok rápido, podcast largo — elige tu arma.",
+"¿Gym time? Pesa en la mano, podcast en la oreja.",
+"Tu jeva/jevo te lo recomendó… confía.",
+"Si no te ríes, te devuelvo el like (no aplica) 😂",
+"Aquí se viene a pensar bonito y reírse fuerte.",
+"Panita, respira hondo… ahora dale play.",
+"Este clip es tu señal para hacer nada 5 minutos.",
+"Si estás cocinando, súbele: sazón de risas.",
+"¿Tapón en la Baldorioty? Nosotros te acompañamos.",
+"La nube acepta latecomers — suscríbete tarde pero seguro.",
+"Hoy aprendemos algo y lo contamos mal 😂",
+"Storytime con moraleja dudosa pero útil.",
+"Si te hizo bien, compártelo; alguien lo necesita.",
+"El algoritmo y yo creemos en ti, Panita.",
+"¿Ansiedad? Aquí la bajamos con chistes y tecito.",
+"Comentario del día: “relax y pa’lante”.",
+"Pon pausa al multitasking: 60s de vibe.",
+"Este es tu sign de comer algo rico hoy.",
+"Consejo: si la vida se complica, ve el podcast.",
+"Mi plan financiero: reírme gratis aquí.",
+"Consejito: el “no” ya lo tienes, el “play” te lo doy.",
+"El secreto de la productividad: 1 episodio + 1 snack.",
+"Si dudas, hidrátate y dale play.",
+"Regla 1: no te compares. Regla 2: suscríbete.",
+"Mood booster certificado por mi mamá.",
+"Si todo falla, siesta + La Pana Relax.",
+"Consejo serio: sé buena gente y cuida tu paz.",
+"Consejo no tan serio: guarda este video “por si acaso”.",
+"Tu checklist: respirar, sonreír, suscribirte.",
+"Al que comparte, el karma le pone Wi-Fi rápido.",
+"Tu misión hoy: reírte mínimo una vez.",
+"Si te sientes raro, comenta “ando relax”.",
+"Recordatorio: lo perfecto es aburrido.",
+"Tarea del día: like sin pensarla.",
+"Regálate 10 min de chill — episodio nuevo.",
+"Si no te contestó el crush, aquí te contestamos todos 😂",
+"Consejo PR: si llueve, cafecito y podcast.",
+"Hoy la gasolina emocional la pone este clip.",
+"Si no sabes qué hacer, empieza por reírte.",
+"Próximo paso: suscribirte. El universo aplaude.",
+"Si lo ves tarde, igual llegaste a tiempo.",
+"¿FOMO? Aquí no. Todo relax, todo a tu ritmo.",
+"Tu pausa mental está a 1 tap.",
+"Meta del mes: menos estrés, más nube.",
+"Consejo vintage: llama a tu pana y vean esto juntos.",
+"Si te sientes 6/10, te subimos a 8/10.",
+"El trip es aprender a soltar… menos este canal.",
+"Si nadie te lo dijo hoy: estás haciéndolo bien.",
+"Jangueo virtual con gente fina — suscríbete.",
+"Si trabajas remoto, este es tu “cowork”.",
+"Aprobado por el comité internacional de Panitas.",
+"Si te dio risa silenciosa, cuenta como risa.",
+"Consejo: celebra lo chiquito, como darle play.",
+"Date cariño: un episodio por ti.",
+"Hoy elijo paz, y de postre, un like.",
+"Si no te funciona, échale salsita y reintenta.",
+"Nadie lo tiene todo claro; por eso hay podcast.",
+"Consejo de bolsillo: menos scroll, más soul (y algo de scroll también).",
+"Si lo guardaste, es porque te hizo bien.",
+"Panita, no todo es “grind”. A veces es “chill”.",
+"Aprende a descansar sin culpas — empieza aquí.",
+"Dale gracias al universo y al botón de subscribe.",
+"¿Hiciste algo por ti hoy? Cuenta este video.",
+"Todo mejora después de un buen chiste.",
+"Si te equivocaste, ríete y comparte el meme.",
+"Consejo PR 2: playa en la mente, podcast en la oreja.",
+"Si el día se puso raro, ven pa’ la nube.",
+"Dale reset con 60s de vibes.",
+"Aquí la agenda es simple: ser y reír.",
+"Si no sabes qué comentar: “RELAX” y ya.",
+"Tu crush favorito: este canal (te contesta siempre).",
+"Date un break de ser fuerte — aquí somos blanditos.",
+"Receta: 1 risa, 2 sorbos, 3 “ay bendito”.",
+"Consejo de pana: no le bajes a tus sueños.",
+"Hoy te presto mi calma — devuélvela con un like.",
+"Si nadie te invitó a nada, te invito a este episodio.",
+"“Detox digital”, pero con este canal sí.",
+"El vibe se comparte: taggea a tu corillo.",
+"Final boss del estrés: La Pana Relax en Spotify/Apple.",
+"Gracias por estar — lo hacemos juntos, relax y pa’ lante 💙☁️"
+];
+
+/* ===== Preload ===== */
+["https://i.imgur.com/6498cGp.png", ...CHARACTERS].forEach(src=>{ const img=new Image(); img.src=src; });
+
+/* ===== Ciclos sin repetición ===== */
+const nextCharacter = cycleFactory(CHARACTERS);
+const nextAdvice = cycleFactory(ADVICE_LIST);
+
+/* ===== DOM ===== */
+const bubbleEl = document.getElementById('bubble');
+const charEl = document.getElementById('character');
+const btn = document.getElementById('nextBtn');
+const counters = document.getElementById('counters');
+
+/* ===== Render ===== */
+function renderNext(){
+  const advice = nextAdvice();
+  bubbleEl.textContent = advice;
+  bubbleEl.style.animation = 'none';
+  requestAnimationFrame(()=>{ bubbleEl.style.animation='pop .28s ease-out'; });
+
+  const char = nextCharacter();
+  charEl.style.transition = 'opacity .15s ease';
+  charEl.style.opacity = '0';
+  setTimeout(()=>{
+    charEl.src = char;
+    charEl.alt = 'Personaje La Pana Relax';
+    charEl.style.opacity = '1';
+  },120);
+
+  counters.textContent = '';
+}
+btn.addEventListener('click', renderNext);
+renderNext();
+
+// ---- PWA: registrar service worker ----
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
